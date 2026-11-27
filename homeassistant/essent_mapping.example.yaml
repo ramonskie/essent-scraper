@@ -1,0 +1,86 @@
+# Essent -> Home Assistant mapping.
+#
+# Copy to /config/essent/mapping.yaml.
+#
+# Context: the tariff API returns amounts excl. btw, so every parsed key ends
+# in _excl. Dutch energy VAT is 21%.
+#
+# The add-on writes only consumer prices incl. btw (feed-in has no VAT) into
+# the helpers your dashboard and cost sensors already use. There are no
+# excl.-btw helpers to install and no entities: section to edit.
+#
+# The Tarieven view displays 9 of these. The two energy_all_in_enkeltarief_*
+# entries are also used by your Home view cost sensors.
+#
+# Essent's "Totaal" already contains variabele leveringskosten +
+# energiebelasting, so an all-in price is simply totaal * 1.21.
+# Vaste leveringskosten and netbeheerkosten are written **per year**
+# (120,00 * 1,21 = 145,20 etc.); divide by 12 in your own templates if the
+# dashboard wants a monthly number.
+#
+# "Korting Zaakvoordeel" (7,50%) is intentionally NOT applied: Essent's own
+# Totaal excludes it (0,18000 + 0,10000 = 0,28000 exactly). Adjust the
+# formulas if your invoice turns out to apply it to the supply rate.
+
+# --- consumer prices, incl. btw, into your existing helpers -------------
+derived:
+  # All-in electricity per kWh.
+  all_in_piek:
+    entity: input_number.ha_energy_all_in_dubbeltarief_piek_stroom
+    formula: "round(stroom_normaal_excl * 1.21, 5)"
+
+  all_in_dal:
+    entity: input_number.ha_energy_all_in_dubbeltarief_dal_stroom
+    formula: "round(stroom_dal_excl * 1.21, 5)"
+
+  # All-in gas per m3.
+  all_in_gas:
+    entity: input_number.ha_energy_all_in_enkeltarief_gas
+    formula: "round(gas_excl * 1.21, 5)"
+
+  # Feed-in is quoted by Essent as "Teruglevering boven verbruik (geen btw)",
+  # so it gets no 21%. The helper is a positive "vergoeding per kWh" and is
+  # display-only in the dashboard (the cost sensors do not use it).
+  teruglevering_all_in:
+    entity: input_number.ha_energy_teruglevering_all_in_enkeltarief_stroom
+    formula: "round(abs(teruglevering_excl), 5)"
+
+  # Fixed costs per year, incl. btw.
+  vaste_leveringskosten_stroom:
+    entity: input_number.energy_vaste_leveringskosten_stroom
+    formula: "round(vast_stroom_jaar_excl * 1.21, 2)"
+
+  vaste_leveringskosten_gas:
+    entity: input_number.energy_vaste_leveringskosten_gas
+    formula: "round(vast_gas_jaar_excl * 1.21, 2)"
+
+  # Grid fees (Liander) per year, incl. btw.
+  netbeheerkosten_stroom:
+    entity: input_number.energy_netbeheerkosten_stroom
+    formula: "round(netbeheer_stroom_jaar_excl * 1.21, 2)"
+
+  netbeheerkosten_gas:
+    entity: input_number.energy_netbeheerkosten_gas
+    formula: "round(netbeheer_gas_jaar_excl * 1.21, 2)"
+
+  # The Home view cost sensors use the single-rate helpers, not the
+  # peak/dal pair. Match the existing convention: the electricity value is
+  # the average of the two all-in prices; gas is the all-in m3 price.
+  all_in_enkelvoudig_stroom:
+    entity: input_number.energy_all_in_enkeltarief_stroom
+    formula: "round((stroom_normaal_excl + stroom_dal_excl) / 2 * 1.21, 5)"
+
+  all_in_enkelvoudig_gas:
+    entity: input_number.energy_all_in_enkeltarief_gas
+    formula: "round(gas_excl * 1.21, 5)"
+
+  # Vermindering energiebelasting. A fixed annual credit per electricity
+  # connection, not part of the kWh price. 2026: € 519,80 excl. btw
+  # (€ 628,96 incl. btw), which is exactly what the API returns.
+  #
+  # The page fallback does not show this line, so the entry is optional: it
+  # is written on an API run and quietly skipped on a page capture.
+  vermindering_energiebelasting:
+    entity: input_number.energy_vermindering_energiebelasting_stroom
+    formula: "round(vermindering_eb_jaar_excl * 1.21, 2)"
+    optional: true

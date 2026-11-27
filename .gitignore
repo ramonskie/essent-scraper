@@ -1,0 +1,19 @@
+# Add-on runtime data (never commit)
+essent_scraper/data/
+essent-run/
+*.token
+tokens.json
+storage_state.json
+captures/
+diagnostics/
+options.json
+last_run.json
+
+# Build artifacts (attached to GitHub releases instead)
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

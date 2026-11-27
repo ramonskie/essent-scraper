@@ -1,0 +1,62 @@
+name: Essent Tariff Scraper
+version: "0.4.0"
+slug: essent_scraper
+description: >-
+  Reads your contract tariffs from Mijn Essent and writes them to Home
+  Assistant input_number helpers. Logs in with your e-mail and password, calls
+  the same tariff API the site uses, and saves the raw response for inspection.
+url: https://github.com/ramonskie/essent-scraper
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+ingress: true
+ingress_port: 8099
+ingress_entry: /
+panel_icon: mdi:lightning-bolt
+panel_title: Essent Tarieven
+homeassistant_api: true
+map:
+  - config:rw
+  - share:rw
+options:
+  essent_email: ""
+  essent_password: ""
+  # Optional fallbacks. Leave empty: after login the add-on discovers the
+  # contract pages from the site itself.
+  contract_id: ""
+  address_id: ""
+  contract_ref: ""
+  contract_url: ""
+  tariffs_url: ""
+  extra_urls: []
+  schedule: "0 6 * * *"
+  run_on_start: true
+  headless: true
+  captcha_timeout: 30
+  navigation_timeout: 60
+  dry_run: false
+  assume_vat: auto
+  mapping_file: /config/essent/mapping.yaml
+  log_level: info
+schema:
+  essent_email: str
+  essent_password: password
+  contract_id: str
+  address_id: str
+  contract_ref: str
+  contract_url: str
+  tariffs_url: str
+  extra_urls:
+    - str
+  schedule: str
+  run_on_start: bool
+  headless: bool
+  captcha_timeout: int(5,300)
+  navigation_timeout: int(10,300)
+  dry_run: bool
+  assume_vat: list(auto|incl|excl)
+  mapping_file: str
+  log_level: list(debug|info|warning|error)

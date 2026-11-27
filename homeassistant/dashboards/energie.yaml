@@ -1,0 +1,348 @@
+# Essent energy dashboard.
+#
+# Two views:
+#   Home      - the cost dashboard (needs your sensor.*_price entities)
+#   Tarieven  - tariffs written by the add-on; works straight after copying
+#               the mapping
+#
+# The Home view needs four custom cards (see README.md in this folder).
+# The Tarieven view uses only built-in cards.
+
+views:
+  - title: Home
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: New section
+          - type: horizontal-stack
+            cards:
+              - type: custom:stack-in-card
+                mode: vertical
+                cards:
+                  - type: entities
+                    entities:
+                      - type: divider
+                    title: Elektra
+                    icon: mdi:flash
+                    card_mod:
+                      class: content
+                      style: |
+                        ha-icon {
+                          --mdc-icon-size: 28px;
+                        }
+                  - type: gauge
+                    entity: sensor.electricity_meter_energieverbruik_w
+                    min: 0
+                    max: 10000
+                    segments:
+                      - from: 0
+                        color: green
+                      - from: 500
+                        color: yellow
+                      - from: 2000
+                        color: orange
+                      - from: 5000
+                        color: red
+                      - from: 10000
+                        color: '#820914'
+                    name: Stroom Gebruik
+                    card_mod:
+                      class: content
+                  - type: custom:gap-card
+                    height: 87
+                  - type: entities
+                    entities:
+                      - entity: sensor.average_energy_day
+                        name: Gemiddeld
+                        icon: mdi:home-analytics
+                      - entity: sensor.today_energy_price
+                        name: Vandaag
+                        icon: mdi:currency-eur
+                    title: Vandaag
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.yesterday_energy_price
+                        name: Gisteren
+                        icon: mdi:currency-eur
+                      - type: divider
+                    title: Gisteren
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                  - type: entities
+                    entities:
+                      - entity: sensor.week_energy_price
+                        name: Deze week
+                        icon: mdi:currency-eur
+                    title: Deze Week
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.last_week_energy_price
+                        name: Vorige week
+                        icon: mdi:currency-eur
+                      - type: divider
+                    title: Vorige Week
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                  - type: entities
+                    entities:
+                      - entity: sensor.month_energy_price
+                        name: Deze maand
+                        icon: mdi:currency-eur
+                    title: Deze Maand
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.last_month_energy_price
+                        name: Vorige maand
+                        icon: mdi:currency-eur
+                      - type: divider
+                    title: Vorige Maand
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                  - type: entities
+                    entities:
+                      - entity: sensor.year_energy_price
+                        name: Dit jaar
+                        icon: mdi:currency-eur
+                    title: Dit Jaar
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.last_year_energy_price
+                        name: Vorig jaar
+                        icon: mdi:currency-eur
+                    title: Vorig Jaar
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                card_mod:
+                  style: |
+                    ha-card {
+                      width: 100% !important;
+                      margin: 0px 0px 0px -5px
+                    }
+              - type: custom:stack-in-card
+                mode: vertical
+                cards:
+                  - type: entities
+                    entities:
+                      - type: divider
+                    title: Gas
+                    icon: mdi:fire
+                    card_mod:
+                      class: content
+                      style: |
+                        ha-icon {
+                          --mdc-icon-size: 28px;
+                        }
+                  - type: custom:mini-graph-card
+                    entities:
+                      - entity: sensor.hourly_gas
+                        name: Gas per Uur
+                    name: Gas Gebruik
+                    align_state: center
+                    hour24: true
+                    hours_to_show: 24
+                    line_width: 2
+                    font_size: 100
+                    points_per_hour: 0.99
+                    animate: true
+                    show:
+                      graph: bar
+                      name: true
+                      icon: false
+                    color_thresholds:
+                      - value: 0
+                        color: green
+                      - value: 0.2
+                        color: orange
+                      - value: 0.45
+                        color: red
+                    card_mod:
+                      class: content
+                  - type: custom:gap-card
+                    height: 20
+                  - type: entities
+                    entities:
+                      - entity: sensor.average_gas_day
+                        name: Gemiddeld
+                        icon: mdi:home-analytics
+                      - entity: sensor.today_gas_price
+                        name: Vandaag
+                        icon: mdi:currency-eur
+                    title: Vandaag
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.yesterday_gas_price
+                        name: Gisteren
+                        icon: mdi:currency-eur
+                      - type: divider
+                    title: Gisteren
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                  - type: entities
+                    entities:
+                      - entity: sensor.week_gas_price
+                        name: Deze week
+                        icon: mdi:currency-eur
+                    title: Deze Week
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.last_week_gas_price
+                        name: Vorige week
+                        icon: mdi:currency-eur
+                      - type: divider
+                    title: Vorige Week
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                  - type: entities
+                    entities:
+                      - entity: sensor.month_gas_price
+                        name: Deze maand
+                        icon: mdi:currency-eur
+                    title: Deze Maand
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.last_month_gas_price
+                        name: Vorige maand
+                        icon: mdi:currency-eur
+                      - type: divider
+                    title: Vorige Maand
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                  - type: entities
+                    entities:
+                      - entity: sensor.year_gas_price
+                        name: Dit jaar
+                        icon: mdi:currency-eur
+                    title: Dit Jaar
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: entities
+                    entities:
+                      - entity: sensor.last_year_gas_price
+                        name: Vorig jaar
+                        icon: mdi:currency-eur
+                    title: Vorig Jaar
+                    state_color: false
+                    show_header_toggle: false
+                    card_mod:
+                      class: content-entities
+                  - type: custom:gap-card
+                    height: 15
+                card_mod:
+                  style: |
+                    ha-card {
+                      width: 100% !important;
+                      margin: 0px 0px 0px 5px
+                    }
+
+  # ---------------------------------------------------------------------
+  # Tariffs written by the add-on. No custom cards required.
+  # ---------------------------------------------------------------------
+  - title: Tarieven
+    path: tarieven
+    icon: mdi:lightning-bolt
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Essent tarieven
+            icon: mdi:lightning-bolt
+
+          - type: entities
+            title: Stroom (incl. btw)
+            icon: mdi:flash
+            entities:
+              - entity: input_number.ha_energy_all_in_dubbeltarief_piek_stroom
+                name: Piek
+              - entity: input_number.ha_energy_all_in_dubbeltarief_dal_stroom
+                name: Dal
+
+          - type: entities
+            title: Gas (incl. btw)
+            icon: mdi:fire
+            entities:
+              - entity: input_number.ha_energy_all_in_enkeltarief_gas
+                name: Per m³
+
+          - type: entities
+            title: Teruglevering (incl. btw)
+            icon: mdi:solar-power
+            entities:
+              - entity: input_number.ha_energy_teruglevering_all_in_enkeltarief_stroom
+                name: Vergoeding per kWh
+
+          - type: entities
+            title: Vaste kosten per jaar (incl. btw)
+            icon: mdi:calendar
+            entities:
+              - entity: input_number.energy_vaste_leveringskosten_stroom
+                name: Vaste leveringskosten stroom
+              - entity: input_number.energy_vaste_leveringskosten_gas
+                name: Vaste leveringskosten gas
+              - entity: input_number.energy_netbeheerkosten_stroom
+                name: Netbeheerkosten stroom
+              - entity: input_number.energy_netbeheerkosten_gas
+                name: Netbeheerkosten gas
+              - entity: input_number.energy_vermindering_energiebelasting_stroom
+                name: Vermindering energiebelasting
+
