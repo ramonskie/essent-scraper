@@ -1,4 +1,4 @@
-"""Run orchestration: capture -> extract -> push, plus the cron scheduler."""
+"""Run orchestration: capture -> extract -> push, plus the interval scheduler."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from . import capture as capture_mod
 from . import extract as extract_mod
 from . import ha
 from .browser import BrowserSession
-from .settings import Settings
+from .settings import Settings, next_run_at
 
 log = logging.getLogger("essent.runner")
 
@@ -228,20 +228,18 @@ async def scheduler(runner: Runner, settings: Settings, stop: asyncio.Event) -> 
         await runner.run("scrape")
 
     while not stop.is_set():
-        if not settings.schedule:
-            runner.set_next_run(None)
-            try:
-                await asyncio.wait_for(stop.wait(), timeout=300)
-            except asyncio.TimeoutError:
-                continue
-            continue
-
         try:
-            from croniter import croniter
-
-            next_run = croniter(settings.schedule, datetime.now()).get_next(datetime)
+            next_run = next_run_at(settings.interval, settings.run_at)
         except Exception as exc:  # noqa: BLE001
-            log.error("Invalid schedule %r: %s", settings.schedule, exc)
+            log.error(
+                "Could not schedule interval %r at %r: %s",
+                settings.interval,
+                settings.run_at,
+                exc,
+            )
+            next_run = None
+
+        if next_run is None:
             runner.set_next_run(None)
             try:
                 await asyncio.wait_for(stop.wait(), timeout=300)

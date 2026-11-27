@@ -1,5 +1,5 @@
 name: Essent Tariff Scraper
-version: "0.4.0"
+version: "0.5.0"
 slug: essent_scraper
 description: >-
   Reads your contract tariffs from Mijn Essent and writes them to Home
@@ -32,7 +32,8 @@ options:
   contract_url: ""
   tariffs_url: ""
   extra_urls: []
-  schedule: "0 6 * * *"
+  interval: daily
+  run_at: "06:00"
   run_on_start: true
   headless: true
   captcha_timeout: 30
@@ -51,7 +52,8 @@ schema:
   tariffs_url: str
   extra_urls:
     - str
-  schedule: str
+  interval: list(daily|weekly|monthly|quarterly|yearly|off)
+  run_at: str
   run_on_start: bool
   headless: bool
   captcha_timeout: int(5,300)

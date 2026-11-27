@@ -1,4 +1,4 @@
-"""Add-on entry point: web UI + cron scheduler."""
+"""Add-on entry point: web UI + interval scheduler."""
 
 from __future__ import annotations
 

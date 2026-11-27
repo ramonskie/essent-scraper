@@ -3,7 +3,7 @@
 What has actually been executed, what has not, and how to check the add-on
 yourself without Home Assistant.
 
-Last updated: 2026-11-27 · add-on `0.4.0` · image `essent-scraper:test` (1,38 GB)
+Last updated: 2026-11-27 · add-on `0.5.0` · image `essent-scraper:test` (1,38 GB)
 
 > No personal data is stored in this repository. The test fixtures use a
 > **synthetic** tariff set with the same shapes as the real pages
@@ -137,7 +137,7 @@ successful push. Both paths are covered by a 5/5 mock check.
 
 The fixtures in `essent_scraper/tools/selftest.py` include the tariff API
 response and the visible text of `Tarieven stroom` / `Tarieven gas` with
-synthetic rates. 62 assertions, 0 failures — including the tax credit
+synthetic rates. 72 assertions, 0 failures — including the tax credit
 (`dag × 365 = jaar`, `× 1.21` for the VAT copy), feed-in without VAT, and the
 two single-rate cost drivers.
 

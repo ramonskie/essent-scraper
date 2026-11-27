@@ -82,7 +82,8 @@ divide by 12 in your own templates if you want a monthly number.
   entities touched.
 - A small ingress UI (sidebar → **Essent Tarieven**) with status, buttons, the
   discovered values, the push result, a mapping editor and the log.
-- Daily schedule (default 06:00) plus a run at startup.
+- Schedule: daily, weekly, monthly, every 3 months or yearly (default daily
+  at 06:00) plus a run at startup.
 
 ## Requirements
 
@@ -102,7 +103,8 @@ divide by 12 in your own templates if you want a monthly number.
    ```yaml
    essent_email: you@example.com
    essent_password: your-password
-   schedule: "0 6 * * *"
+   interval: daily
+   run_at: "06:00"
    run_on_start: true
    headless: true
    dry_run: false
@@ -110,6 +112,12 @@ divide by 12 in your own templates if you want a monthly number.
    mapping_file: /config/essent/mapping.yaml
    log_level: info
    ```
+
+   `interval` is one of `daily`, `weekly`, `monthly`, `quarterly`, `yearly`
+   or `off`; `run_at` is the local time of day. Weekly runs on Monday, monthly
+   on the 1st, quarterly on 1 January / April / July / October, yearly on
+   1 January. Set `interval: off` to disable the timer (the startup run is
+   still controlled by `run_on_start`).
 
    That is all you need. After login the add-on calls the tariff API with the
    session cookies; no contract or address ID is required.
@@ -478,8 +486,8 @@ needs it before `playwright install --with-deps` runs.
 Full detail, including what is **not** verified and how to close those gaps:
 [`docs/verification.md`](docs/verification.md).
 
-- `tools/selftest.py` — 62 assertions covering the tariff API JSON, the page
-  text fallback, single-rate contracts and formula evaluation.
+- `tools/selftest.py` — 72 assertions covering the tariff API JSON, the page
+  text fallback, single-rate contracts, scheduling and formula evaluation.
 - The live tariff API: account → address → flow → tariffs, 2 connections,
   22 keys, 0 pages.
 - API-first local run against a mock site (15/15), including API failure →
@@ -520,7 +528,7 @@ essent_scraper/            local add-on (copy to /addons)
     mapping.py             mapping/constants/derived file parsing
     preview.py             extraction + mapping report (no HA, no browser)
     ha.py                  input_number push via Supervisor API
-    runner.py              orchestration + cron
+    runner.py              orchestration + interval scheduler
     web.py                 ingress UI
     settings.py            options/paths
   tools/

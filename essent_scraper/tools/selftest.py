@@ -20,7 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app import extract, formula  # noqa: E402
+from app import extract, formula, settings  # noqa: E402
+from datetime import datetime  # noqa: E402
 
 # --- realistic page layout, synthetic numbers ----------------------------
 #
@@ -429,6 +430,58 @@ def main() -> int:
         else:
             failures += 1
             print("FAIL accepted", bad)
+
+    # --- schedule intervals ----------------------------------------------
+    def scheduled(interval, run_at, now):
+        return settings.next_run_at(interval, run_at, now)
+
+    friday = datetime(2026, 11, 27, 12, 0)
+    check(
+        "daily before run_at stays today",
+        scheduled("daily", "06:00", datetime(2026, 11, 27, 5, 0)),
+        datetime(2026, 11, 27, 6, 0),
+    )
+    check(
+        "daily after run_at moves to tomorrow",
+        scheduled("daily", "06:00", friday),
+        datetime(2026, 11, 28, 6, 0),
+    )
+    check(
+        "weekly runs on Monday",
+        scheduled("weekly", "06:00", friday),
+        datetime(2026, 11, 30, 6, 0),
+    )
+    check(
+        "monthly runs on the 1st",
+        scheduled("monthly", "06:00", friday),
+        datetime(2026, 12, 1, 6, 0),
+    )
+    check(
+        "monthly on the 1st before run_at stays today",
+        scheduled("monthly", "06:00", datetime(2026, 12, 1, 5, 0)),
+        datetime(2026, 12, 1, 6, 0),
+    )
+    check(
+        "quarterly runs on the quarter start",
+        scheduled("quarterly", "06:00", friday),
+        datetime(2027, 1, 1, 6, 0),
+    )
+    check(
+        "yearly runs on 1 January",
+        scheduled("yearly", "06:00", friday),
+        datetime(2027, 1, 1, 6, 0),
+    )
+    check("off disables the schedule", scheduled("off", "06:00", friday), None)
+    check(
+        "unknown interval falls back to daily",
+        scheduled("hourly", "06:00", friday),
+        datetime(2026, 11, 28, 6, 0),
+    )
+    check(
+        "invalid run_at falls back to 06:00",
+        scheduled("daily", "25:99", friday),
+        datetime(2026, 11, 28, 6, 0),
+    )
 
     print()
     if failures:
